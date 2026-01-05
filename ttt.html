@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tic Tac Toe Game</title>
+
+<style>
+:root{
+  --accent:#00eaff;
+  --win:#37ff00;
+  --danger:#ff1e1e;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  font-family:Inter,system-ui;
+  background-image:url("https://images.unsplash.com/photo-1601597111158-2fceff292cdc?auto=format&fit=crop&w=1600&q=80");
+  background-size:cover;
+  background-position:center;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.wrap{
+  width:100%;
+  max-width:420px;
+  background:rgba(0,0,0,0.75);
+  color:white;
+  border-radius:14px;
+  padding:22px;
+  box-shadow:0 0 30px rgba(0,255,255,0.5);
+  text-align:center;
+}
+
+h1{
+  margin-bottom:15px;
+  text-shadow:0 0 12px var(--accent);
+}
+
+.board{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+  margin:20px 0;
+}
+
+.cell{
+  height:100px;
+  background:rgba(255,255,255,0.15);
+  border-radius:12px;
+  font-size:40px;
+  font-weight:bold;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+.cell:hover{
+  background:rgba(0,255,255,0.25);
+}
+
+.status{
+  font-size:18px;
+  margin-top:10px;
+}
+
+.win{
+  color:var(--win);
+  text-shadow:0 0 10px var(--win);
+}
+
+.draw{
+  color:var(--accent);
+}
+
+button{
+  margin-top:15px;
+  padding:10px;
+  width:100%;
+  border-radius:8px;
+  border:1px solid rgba(255,255,255,0.4);
+  background:rgba(0,255,255,0.2);
+  color:white;
+  font-size:16px;
+  cursor:pointer;
+}
+
+button:hover{
+  background:rgba(0,255,255,0.4);
+}
+</style>
+</head>
+
+<body>
+
+<div class="wrap">
+  <h1>❌⭕ Tic Tac Toe</h1>
+
+  <div class="board" id="board">
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+  </div>
+
+  <div id="status" class="status">Player ❌ Turn</div>
+  <button onclick="resetGame()">Restart Game</button>
+</div>
+
+<script>
+const cells = document.querySelectorAll(".cell");
+const statusText = document.getElementById("status");
+
+let currentPlayer = "❌";
+let gameActive = true;
+
+const winPatterns = [
+  [0,1,2],[3,4,5],[6,7,8],
+  [0,3,6],[1,4,7],[2,5,8],
+  [0,4,8],[2,4,6]
+];
+
+cells.forEach((cell, index)=>{
+  cell.addEventListener("click", ()=>makeMove(cell,index));
+});
+
+function makeMove(cell,index){
+  if(cell.textContent !== "" || !gameActive) return;
+
+  cell.textContent = currentPlayer;
+
+  if(checkWin()){
+    statusText.textContent = `Player ${currentPlayer} Wins 🎉`;
+    statusText.className = "status win";
+    gameActive = false;
+    return;
+  }
+
+  if([...cells].every(c=>c.textContent !== "")){
+    statusText.textContent = "Match Draw 🤝";
+    statusText.className = "status draw";
+    gameActive = false;
+    return;
+  }
+
+  currentPlayer = currentPlayer === "❌" ? "⭕" : "❌";
+  statusText.textContent = `Player ${currentPlayer} Turn`;
+}
+
+function checkWin(){
+  return winPatterns.some(pattern=>{
+    return pattern.every(i=>cells[i].textContent === currentPlayer);
+  });
+}
+
+function resetGame(){
+  cells.forEach(cell=>cell.textContent="");
+  currentPlayer="❌";
+  gameActive=true;
+  statusText.textContent="Player ❌ Turn";
+  statusText.className="status";
+}
+</script>
+
+</body>
+</html>
+
